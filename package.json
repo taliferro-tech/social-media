@@ -30,7 +30,7 @@
     "@angular/platform-server": "^19.2.25",
     "@angular/router": "^19.0.0",
     "@angular/ssr": "^19.2.27",
-    "@taliferro/ui": "^1.0.0",
+    "@taliferro/ui": "^1.0.2",
     "express": "^4.22.3",
     "firebase": "^12.18.0",
     "rxjs": "~7.8.0",
