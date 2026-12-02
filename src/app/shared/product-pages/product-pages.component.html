@@ -32,8 +32,8 @@
 
     <main class="pp-main">
       <ng-container *ngIf="current === 'help'; else about">
-        <h1 class="pp-h1">Help</h1>
-        <p class="pp-sub">How to use {{ content.name }}.</p>
+        <h1 class="pp-h1">{{ heading || 'Help' }}</h1>
+        <p class="pp-sub">{{ subheading || 'How to use ' + content.name + '.' }}</p>
 
         <h2 class="pp-label">Getting started</h2>
         <ol class="pp-steps">

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { EnvironmentProviders, inject, provideEnvironmentInitializer } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, TitleStrategy } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 /**
@@ -17,6 +17,7 @@ export function provideCanonicalUrl (): EnvironmentProviders {
   return provideEnvironmentInitializer( () => {
     const document = inject( DOCUMENT );
     const router = inject( Router );
+    const titles = inject( TitleStrategy );
 
     const link = document.querySelector<HTMLLinkElement>( 'link[rel="canonical"]' );
     const href = link?.getAttribute( 'href' ) || '';
@@ -31,7 +32,32 @@ export function provideCanonicalUrl (): EnvironmentProviders {
       .pipe( filter( ( event ): event is NavigationEnd => event instanceof NavigationEnd ) )
       .subscribe( ( event ) => {
         const path = event.urlAfterRedirects.split( /[?#]/ )[0] || '/';
-        link!.setAttribute( 'href', `${ origin }${ path }` );
+        const url = `${ origin }${ path }`;
+        link!.setAttribute( 'href', url );
+        // The router sets <title> after NavigationEnd, so ask it for the
+        // route's title; pages that set their own (About, Help) already have.
+        const title = titles.buildTitle( router.routerState.snapshot ) || document.title;
+        syncShareTags( document, url, title );
       } );
   } );
+}
+
+/**
+ * Link previews (LinkedIn, Slack, X, iMessage) read og:* and twitter:*, not
+ * <title> or the meta description. index.html ships the home page's values,
+ * so without this a shared /compare/synthesia link showed the home card.
+ * By NavigationEnd the page's description (set in its constructor) is in
+ * place, so copy it and the title across.
+ */
+function syncShareTags ( document: Document, url: string, title: string ): void {
+  const set = ( selector: string, content: string ): void => {
+    if ( content ) document.head.querySelector( selector )?.setAttribute( 'content', content );
+  };
+  const description = document.head.querySelector( 'meta[name="description"]' )?.getAttribute( 'content' ) || '';
+
+  set( 'meta[property="og:url"]', url );
+  set( 'meta[property="og:title"]', title );
+  set( 'meta[name="twitter:title"]', title );
+  set( 'meta[property="og:description"]', description );
+  set( 'meta[name="twitter:description"]', description );
 }

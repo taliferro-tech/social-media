@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -16,6 +17,40 @@ import { ShowcaseComponent } from './showcase.component';
 
 /** Shown in the footnote: when the Synthesia claims were last checked. */
 const COMPARED_AS_OF = 'November 2026';
+
+const PAGE_URL = 'https://social.16ahead.com/compare/synthesia';
+const DESCRIPTION = '16Ahead Social vs Synthesia: unlimited videos in every format, a ready check with reasons, and scheduling straight to your social channels.';
+
+/** schema.org JSON-LD: this page, and the product it describes. */
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': PAGE_URL,
+  url: PAGE_URL,
+  name: '16Ahead Social vs Synthesia: the video maker that also posts it',
+  description: DESCRIPTION,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: '16Ahead Social', url: 'https://social.16ahead.com/' },
+  about: {
+    '@type': 'SoftwareApplication',
+    name: '16Ahead Social',
+    url: 'https://social.16ahead.com/',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web, iOS',
+    publisher: { '@type': 'Organization', name: '16Ahead' },
+    offers: {
+      '@type': 'Offer',
+      price: '4.99',
+      priceCurrency: 'USD',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: '4.99',
+        priceCurrency: 'USD',
+        billingDuration: 'P1M',
+      },
+    },
+  },
+};
 
 interface Wish {
   icon: IconName;
@@ -277,8 +312,17 @@ export class CompareSynthesiaComponent {
   constructor () {
     inject( Meta ).updateTag( {
       name: 'description',
-      content: '16Ahead Social vs Synthesia: unlimited videos in every format, a ready check with reasons, and scheduling straight to your social channels.',
+      content: DESCRIPTION,
     } );
+
+    // Structured data for search engines, in the prerendered <head>. Removed
+    // on leave so it doesn't follow the visitor to other pages.
+    const document = inject( DOCUMENT );
+    const script = document.createElement( 'script' );
+    script.type = 'application/ld+json';
+    script.text = JSON.stringify( STRUCTURED_DATA );
+    document.head.appendChild( script );
+    inject( DestroyRef ).onDestroy( () => script.remove() );
   }
 
   getSocial (): void {
