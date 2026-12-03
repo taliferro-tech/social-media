@@ -158,6 +158,18 @@ export class FakeMayaSocial {
     } );
   }
 
+  /**
+   * The master workspace's LinkedIn calendar post reaching its slot while the
+   * Taliferro Tech Page can't be posted to by the API (2026-12-02): it waits
+   * as "manual" for the owner to post it by hand.
+   */
+  holdLinkedInForPage ( id: string ): void {
+    this.posts = this.posts.map( ( item ) => ( item['id'] !== id ? item : {
+      ...item, status: 'posted',
+      channelResults: [{ channel: 'linkedin', status: 'manual', reason: 'linkedin_page_by_hand', content: `${ item['title'] }\n\n${ item['body'] }` }],
+    } ) );
+  }
+
   /** Registers the intercepts. Call once at the start of a test. */
   install (): void {
     // Anything else on the TODD backend: answer, never reach production.
@@ -235,6 +247,18 @@ export class FakeMayaSocial {
       const next: Json = verb[2] === 'approve'
         ? { ...current, status: 'approved', approvedBy: 'owner', approvedAt: new Date().toISOString() }
         : { ...current, status: 'needs_review', approvedBy: undefined, approvedAt: undefined };
+      this.posts = this.posts.map( ( item ) => ( item['id'] === next['id'] ? next : item ) );
+      return ok( next );
+    }
+
+    const channelAct = path.match( /^\/posts\/([^/]+)\/channels\/([^/]+)\/(mark-posted|skip)$/ );
+    if ( method === 'POST' && channelAct ) {
+      const current = this.posts.find( ( item ) => item['id'] === decodeURIComponent( channelAct[1] ) );
+      if ( !current ) return { status: 404, data: { error: 'not_found' } };
+      const row = channelAct[3] === 'mark-posted'
+        ? { channel: channelAct[2], status: 'posted', byHand: true, postedAt: new Date().toISOString(), url: body['url'] || '' }
+        : { channel: channelAct[2], status: 'skipped', reason: 'skipped_by_owner' };
+      const next: Json = { ...current, channelResults: current['channelResults'].map( ( item: Json ) => ( item['channel'] === channelAct[2] ? row : item ) ) };
       this.posts = this.posts.map( ( item ) => ( item['id'] === next['id'] ? next : item ) );
       return ok( next );
     }

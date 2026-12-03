@@ -95,7 +95,13 @@ export function isQueuedOnly ( post: Pick<Post, 'status' | 'channelResults'> ): 
     rows.some( ( row ) => row.status === 'queued' || row.status === 'retrying' );
 }
 
+/** A LinkedIn row waiting for Ty to post it on the Taliferro Tech Page himself (2026-12-02). */
+export function needsHandPost ( post: Pick<Post, 'status' | 'channelResults'> ): boolean {
+  return post.status === 'posted' && ( post.channelResults ?? [] ).some( ( row ) => row.status === 'manual' );
+}
+
 export function statusLabelOf ( post: Pick<Post, 'status' | 'channelResults'> ): string {
+  if ( needsHandPost( post ) && !( post.channelResults ?? [] ).some( ( row ) => row.status === 'posted' ) ) return 'Post by hand';
   return isQueuedOnly( post ) ? 'Queued' : STATUS_LABELS[post.status];
 }
 

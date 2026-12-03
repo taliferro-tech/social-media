@@ -4,8 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
 import { ChannelResult, MayaSocialApi, Post } from '../api';
 import { EditSheetComponent } from '../edit-sheet.component';
+import { HandPostComponent } from '../hand-post.component';
 import {
-  statusLabelOf, addDays, channelList, clock, dayOfMonth, localDateKey, longDate, monthDay, pillarOf, plural,
+  statusLabelOf, needsHandPost, addDays, channelList, clock, dayOfMonth, localDateKey, longDate, monthDay, pillarOf, plural,
   relativeDayAt, slotLabel, wallClock, weekdayLong, weekdayShort,
 } from '../format';
 import { HelpPopComponent } from '../help-pop.component';
@@ -25,7 +26,7 @@ const PENDING = ['needs_review', 'on_hold'];
 @Component( {
   selector: 'ms-today',
   standalone: true,
-  imports: [RouterLink, HelpPopComponent, IconComponent, EditSheetComponent, ChannelWarningComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, SkeletonComponent, NoChannelsComponent, PostChannelsComponent, ImageBlockComponent],
+  imports: [RouterLink, HelpPopComponent, IconComponent, EditSheetComponent, ChannelWarningComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, SkeletonComponent, NoChannelsComponent, PostChannelsComponent, ImageBlockComponent, HandPostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
@@ -34,6 +35,7 @@ const PENDING = ['needs_review', 'on_hold'];
     .intro { display: flex; flex-direction: column; gap: 10px; }
     .notices { display: flex; flex-direction: column; gap: 10px; }
 
+    .hand-body { margin: 8px 0 12px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
     .card { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; padding: 24px; border-radius: 28px; background: var(--surface); }
     .card.is-held { box-shadow: inset 0 0 0 2px var(--pink); }
     .card.has-image { grid-template-columns: 200px minmax(0, 1fr) 220px; gap: 24px; }
@@ -151,6 +153,27 @@ const PENDING = ['needs_review', 'on_hold'];
               <p>I need a strategy before I can plan anything. I’ll build it from your profile, and nothing goes on the calendar until you’ve approved it.</p>
               <a class="ms-btn ms-btn--primary ms-btn--46" routerLink="/strategy">Set up my strategy</a>
             </div>
+          }
+
+          @for (post of handPosts(); track post.id) {
+            <!-- LinkedIn posts Ty posts on the Taliferro Tech Page himself (2026-12-02) -->
+            <article class="card" data-testid="hand-post-card" [attr.aria-labelledby]="'hand-' + post.id">
+              <div>
+                <div class="meta">
+                  <span class="ms-chip ms-status" data-status="needs_review">Post on the Taliferro Tech Page</span>
+                  <span class="ms-chip" [attr.data-tint]="pillar(post).tint">{{ pillar(post).name }}</span>
+                </div>
+                <h2 [id]="'hand-' + post.id">{{ post.title }}</h2>
+                @if (post.body) { <p class="hand-body">{{ post.body }}</p> }
+                @for (row of post.channelResults ?? []; track row.channel) {
+                  @if (row.status === 'manual') { <ms-hand-post [post]="post" [row]="row" (changed)="replace($event)" /> }
+                }
+              </div>
+              <div class="side">
+                <div class="slot">Was due {{ wallClockOf(post) }}</div>
+                @if (post.image) { <ms-image-block [post]="post" variant="tile" (changed)="replace($event)" /> }
+              </div>
+            </article>
           }
 
           @for (post of failed(); track post.id) {
@@ -425,7 +448,7 @@ export class TodayComponent implements OnInit {
       this.loading.set( false );
       return;
     }
-    this.api.posts( addDays( this.today(), -1 ), addDays( this.today(), 60 ) ).subscribe( {
+    this.api.posts( addDays( this.today(), -7 ), addDays( this.today(), 60 ) ).subscribe( {
       next: ( posts ) => {
         this.posts.set( posts );
         this.loading.set( false );
@@ -459,6 +482,9 @@ export class TodayComponent implements OnInit {
       error: ( error ) => this.fail( '', error ),
     } );
   }
+
+  /** LinkedIn posts waiting for Ty to post them on the Taliferro Tech Page (the last week). */
+  readonly handPosts = computed( () => this.posts().filter( ( post ) => needsHandPost( post ) ) );
 
   /** 2n: posts that went out today or yesterday with a channel that failed. */
   readonly failed = computed( () => this.posts().filter( ( post ) =>
@@ -610,7 +636,7 @@ export class TodayComponent implements OnInit {
     this.justApproved.update( ( set ) => new Set( set ).add( post.id ) );
   }
 
-  private replace ( saved: Post ): void {
+  replace ( saved: Post ): void {
     this.posts.update( ( posts ) => posts.map( ( post ) => ( post.id === saved.id ? saved : post ) ) );
   }
 

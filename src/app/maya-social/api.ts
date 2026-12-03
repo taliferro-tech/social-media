@@ -91,7 +91,7 @@ export interface StrategyChange {
 export interface PostImage { source: 'maya' | 'user' | 'none'; status: 'pending' | 'making' | 'ready' | 'failed'; url?: string; brief: string; fileName?: string; width?: number; height?: number; reason?: string; }
 
 /** One channel of a post that went out (gaps 2n). */
-export interface ChannelResult { channel: string; status: 'queued' | 'retrying' | 'posted' | 'failed' | 'skipped' | 'sending'; dripId?: string; audienceCount?: number; url?: string; postedAt?: string | null; reason?: string; error?: string; retries?: number; }
+export interface ChannelResult { channel: string; status: 'queued' | 'retrying' | 'posted' | 'failed' | 'skipped' | 'sending' | 'manual'; /** 'manual': the caption Ty posts on the Taliferro Tech LinkedIn Page himself (2026-12-02). */ content?: string; byHand?: boolean; dripId?: string; audienceCount?: number; url?: string; postedAt?: string | null; reason?: string; error?: string; retries?: number; }
 
 /** The post's campaign email (backend mayaSocial/campaign.js), on days with the Email channel. */
 export interface CampaignEmail {
@@ -197,7 +197,7 @@ export class MayaSocialApi {
   editTitle ( id: string, title: string ): Observable<Post> { return this.unwrap( this.http.put<Envelope<Post>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/title`, { title } ) ); }
   drop ( id: string ): Observable<{ moved: Move[] }> { return this.unwrap( this.http.post<Envelope<{ moved: Move[] }>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/drop`, {} ) ); }
   unpin ( id: string ): Observable<{ post: Post; moved: Move[] }> { return this.unwrap( this.http.post<Envelope<{ post: Post; moved: Move[] }>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/unpin`, {} ) ); }
-  channelAction ( id: string, channel: string, action: 'retry' | 'skip' ): Observable<Post> { return this.unwrap( this.http.post<Envelope<Post>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/channels/${ encodeURIComponent( channel ) }/${ action }`, {} ) ); }
+  channelAction ( id: string, channel: string, action: 'retry' | 'skip' | 'mark-posted', url = '' ): Observable<Post> { return this.unwrap( this.http.post<Envelope<Post>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/channels/${ encodeURIComponent( channel ) }/${ action }`, url ? { url } : {} ) ); }
   disconnect ( channel: string ): Observable<Overview> { return this.unwrap( this.http.delete<Envelope<Overview>>( `${ this.base }/channels/${ encodeURIComponent( channel ) }` ) ); }
   imageAction ( id: string, action: 'upload' | 'maya' | 'remake' | 'brief' | 'cancel', body: { dataUrl?: string; fileName?: string; brief?: string } = {} ): Observable<Post> {
     return this.unwrap( this.http.post<Envelope<Post>>( `${ this.base }/posts/${ encodeURIComponent( id ) }/image/${ action }`, body ) );

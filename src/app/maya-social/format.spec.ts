@@ -1,4 +1,4 @@
-import { addDays, channelList, daysBetween, plural, slotLabel, wallClock } from './format';
+import { addDays, channelList, daysBetween, needsHandPost, plural, slotLabel, statusLabelOf, wallClock } from './format';
 
 describe( 'Social format', () => {
   it( 'adds days across months and years', () => {
@@ -23,5 +23,18 @@ describe( 'Social format', () => {
   it( 'pluralizes', () => {
     expect( plural( 1, 'post' ) ).toBe( '1 post' );
     expect( plural( 18, 'unpinned post' ) ).toBe( '18 unpinned posts' );
+  } );
+} );
+
+describe( 'needsHandPost (LinkedIn posts Ty posts on the Taliferro Tech Page, 2026-12-02)', () => {
+  it( 'shows "Post by hand" until a channel posts', () => {
+    const manual = { status: 'posted' as const, channelResults: [{ channel: 'linkedin', status: 'manual' as const }] };
+    expect( needsHandPost( manual ) ).toBeTrue();
+    expect( statusLabelOf( manual ) ).toBe( 'Post by hand' );
+    const mixed = { status: 'posted' as const, channelResults: [{ channel: 'linkedin', status: 'manual' as const }, { channel: 'threads', status: 'posted' as const }] };
+    expect( needsHandPost( mixed ) ).toBeTrue();
+    expect( statusLabelOf( mixed ) ).toBe( 'Posted' );
+    const done = { status: 'posted' as const, channelResults: [{ channel: 'linkedin', status: 'posted' as const, byHand: true }] };
+    expect( needsHandPost( done ) ).toBeFalse();
   } );
 } );

@@ -174,6 +174,21 @@ describe( 'Social journey - sign in to sign out', () => {
       cy.get( 'button[aria-label="Close"]' ).click();
     } );
 
+    cy.log( 'A LinkedIn post for the Taliferro Tech Page waits on Today until it is posted by hand (2026-12-02)' );
+    cy.then( () => api.holdLinkedInForPage( 'p-tomorrow' ) );
+    cy.visitWithFirebaseEmulators( '/today' );
+    cy.get( '[data-testid="hand-post-card"]', { timeout: 15000 } ).should( 'have.length', 1 ).within( () => {
+      cy.contains( 'h2', TOMORROW_POST );
+      cy.contains( 'a', 'Open the Page' ).should( 'have.attr', 'href', 'https://www.linkedin.com/company/taliferro-tech/' );
+      cy.get( '[data-testid="hand-post-copy"]' ).should( 'be.visible' );
+      cy.get( 'input' ).type( 'https://www.linkedin.com/feed/update/urn:li:share:42' );
+      cy.get( '[data-testid="hand-post-done"]' ).click();
+    } );
+    cy.get( '[data-testid="hand-post-card"]' ).should( 'not.exist' );
+    cy.then( () => expect( api.last( 'POST', '/posts/p-tomorrow/channels/linkedin/mark-posted' ).body ).to.deep.equal( { url: 'https://www.linkedin.com/feed/update/urn:li:share:42' } ) );
+    cy.contains( '.toast-header', 'Marked posted' );
+    cy.get( '.toast-header', { timeout: 20000 } ).should( 'not.exist' );
+
     cy.log( 'Sign out' );
     cy.get( 'button.platform-menu-trigger' ).click();
     cy.contains( '.um-panel button', 'Sign out' ).click();

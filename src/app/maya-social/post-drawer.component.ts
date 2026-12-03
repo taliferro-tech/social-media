@@ -7,6 +7,7 @@ import { ChannelResult, MayaSocialApi, Post } from './api';
 import { statusLabelOf, isQueuedOnly, addDays, channelList, clock, monthDay, pillarOf, relativeDayAt, slotLabel, wallClock, weekdayLong } from './format';
 import { HelpPopComponent } from './help-pop.component';
 import { IconComponent } from './icon.component';
+import { HandPostComponent } from './hand-post.component';
 import { ImageBlockComponent } from './image-block.component';
 import { MayaSocialState } from './state';
 
@@ -18,7 +19,7 @@ import { MayaSocialState } from './state';
 @Component( {
   selector: 'ms-post-drawer',
   standalone: true,
-  imports: [IconComponent, HelpPopComponent, ImageBlockComponent],
+  imports: [IconComponent, HelpPopComponent, ImageBlockComponent, HandPostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .drawer {
@@ -104,6 +105,7 @@ import { MayaSocialState } from './state';
                 <button type="button" class="ms-btn ms-btn--primary ms-btn--36" [disabled]="busy()" (click)="retry(row.channel)"><ms-icon name="refresh" [size]="13" />Retry</button>
               }
             </div>
+            @if (row.status === 'manual') { <ms-hand-post [post]="post" [row]="row" (changed)="changed.emit($event)" /> }
           }
         </div>
       }
@@ -242,9 +244,10 @@ export class PostDrawerComponent {
 
   rowText ( row: ChannelResult ): string {
     switch ( row.status ) {
-      case 'posted': return row.postedAt ? clock( row.postedAt, this.state.timeZone() ) : 'Posted';
+      case 'posted': return ( row.byHand ? 'You posted it on the Page' : '' ) + ( row.postedAt ? `${ row.byHand ? ', ' : '' }${ clock( row.postedAt, this.state.timeZone() ) }` : row.byHand ? '' : 'Posted' );
       case 'failed': return ['account_reauth_required', 'account_disconnected', 'stale_social_account_binding', 'missing_social_account'].includes( row.reason ?? '' ) ? 'Signed out' : ( row.error || 'Failed' );
       case 'skipped': return 'Skipped';
+      case 'manual': return 'Yours to post on the Taliferro Tech Page';
       case 'queued': return 'Queued';
       case 'sending': return row.audienceCount ? `Going to ${row.audienceCount.toLocaleString()} people today and tomorrow, 9 to 5 their time` : 'Sending…';
       default: return 'Sending…';
