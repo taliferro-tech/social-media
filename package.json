@@ -1,6 +1,6 @@
 {
   "name": "social-media",
-  "version": "0.0.35",
+  "version": "0.0.36",
   "scripts": {
     "auth:ui": "npx google-artifactregistry-auth",
     "ng": "ng",
@@ -57,5 +57,5 @@
   "allowScripts": {
     "cypress@13.17.0": true
   },
-  "commit": "523efb3"
+  "commit": "b924fc9"
 }
