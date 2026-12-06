@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MayaSocialApi, OneTapResult } from '../api';
 import { IconComponent } from '../icon.component';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 /**
  * Where one-tap Approve / Hold links from Maya's email land (gaps 2t). No
  * sign-in: the signed, single-use link is the permission. Undo is another
@@ -12,7 +13,7 @@ import { IconComponent } from '../icon.component';
 @Component( {
   selector: 'ms-act',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [SaPreloaderComponent, RouterLink, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 720px; margin: 0 auto; padding: 56px 40px 72px; }
@@ -35,7 +36,7 @@ import { IconComponent } from '../icon.component';
           <a class="ms-btn ms-btn--primary ms-btn--46" routerLink="/today">Open Today</a>
         </div>
       } @else {
-        <p class="ms-maya-line"><span class="ms-spinner" aria-hidden="true"></span>One moment…</p>
+        <p class="ms-maya-line"><sa-preloader mode="spinner"></sa-preloader>One moment…</p>
       }
     </main>
   `,

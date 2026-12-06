@@ -11,6 +11,7 @@ import { IconComponent } from '../icon.component';
 import { NotSetUpComponent } from '../states.component';
 import { MayaSocialState } from '../state';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 const TONES = ['Plain', 'Confident', 'Playful'];
 
 /**
@@ -24,7 +25,7 @@ const TONES = ['Plain', 'Confident', 'Playful'];
 @Component( {
   selector: 'ms-profile',
   standalone: true,
-  imports: [FormsModule, IconComponent, ConnectedAccountsComponent, NotSetUpComponent],
+  imports: [SaPreloaderComponent, FormsModule, IconComponent, ConnectedAccountsComponent, NotSetUpComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
@@ -181,7 +182,7 @@ const TONES = ['Plain', 'Confident', 'Playful'];
             <p>Profile changes: I re-check the strategy. Social settings apply right away. Connected accounts change as soon as you connect or disconnect one.</p>
           </div>
           <button type="button" class="ms-btn ms-btn--primary ms-btn--52 ms-btn--block" [disabled]="!valid() || saving()" (click)="save()">
-            @if (saving()) { <span class="ms-spinner" aria-hidden="true"></span> Saving… } @else { Save }
+            @if (saving()) { <sa-preloader mode="spinner"></sa-preloader> Saving… } @else { Save }
           </button>
           @if (!valid()) { <p class="ms-muted" style="font-size: 14px">Company name, goal and at least one product are required.</p> }
         </aside>

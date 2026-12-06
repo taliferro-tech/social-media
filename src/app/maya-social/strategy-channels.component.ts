@@ -8,6 +8,7 @@ import { IconComponent } from './icon.component';
 import { MayaSocialState } from './state';
 import { ChannelConnect } from './states.component';
 
+import { SaPreloaderComponent } from '../shared/sa-preloader/sa-preloader.component';
 /**
  * Strategy › Channels, "Where I post" (gaps 2b): each channel's job and
  * cadence next to whether it's connected. Connect opens the provider's
@@ -16,7 +17,7 @@ import { ChannelConnect } from './states.component';
 @Component( {
   selector: 'ms-strategy-channels',
   standalone: true,
-  imports: [IconComponent],
+  imports: [SaPreloaderComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     :host { display: block; max-width: 1000px; }
@@ -80,7 +81,7 @@ import { ChannelConnect } from './states.component';
             @default {
               <span class="chip-off">Not connected</span>
               <button type="button" class="ms-btn ms-btn--primary ms-btn--36" [disabled]="connect.connecting() === channel.key" (click)="connect.connect(channel.key)">
-                @if (connect.connecting() === channel.key) { <span class="ms-spinner" aria-hidden="true"></span> } @else { <ms-icon name="link" [size]="14" /> }
+                @if (connect.connecting() === channel.key) { <sa-preloader mode="spinner"></sa-preloader> } @else { <ms-icon name="link" [size]="14" /> }
                 Connect
               </button>
             }

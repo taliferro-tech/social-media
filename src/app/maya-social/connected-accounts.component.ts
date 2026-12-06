@@ -10,6 +10,7 @@ import { IconComponent } from './icon.component';
 import { MayaSocialState } from './state';
 import { ChannelConnect } from './states.component';
 
+import { SaPreloaderComponent } from '../shared/sa-preloader/sa-preloader.component';
 interface AccountRow {
   key: string;
   name: string;
@@ -35,7 +36,7 @@ const RETURN_PARAMS = ['authProvider', 'authStatus', 'message', 'connectedAccoun
 @Component( {
   selector: 'ms-connected-accounts',
   standalone: true,
-  imports: [FormsModule, IconComponent],
+  imports: [SaPreloaderComponent, FormsModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     :host { display: flex; flex-direction: column; gap: 16px; }
@@ -83,7 +84,7 @@ const RETURN_PARAMS = ['authProvider', 'authStatus', 'message', 'connectedAccoun
               @case ('needs_reconnect') {
                 <span class="chip-warn"><ms-icon name="alert" [size]="12" [stroke]="3" />Needs reconnecting</span>
                 <button type="button" class="ms-btn ms-btn--primary ms-btn--36" [disabled]="busyKey() === row.key || !row.available" (click)="start(row)">
-                  @if (busyKey() === row.key) { <span class="ms-spinner" aria-hidden="true"></span> } @else { <ms-icon name="refresh" [size]="14" /> }
+                  @if (busyKey() === row.key) { <sa-preloader mode="spinner"></sa-preloader> } @else { <ms-icon name="refresh" [size]="14" /> }
                   Reconnect
                 </button>
                 <button type="button" class="ms-btn ms-btn--36" [class.ms-btn--ink]="confirming() === row.key" [class.ms-btn--bg]="confirming() !== row.key" (click)="toggleConfirm(row.key)">Disconnect</button>
@@ -91,7 +92,7 @@ const RETURN_PARAMS = ['authProvider', 'authStatus', 'message', 'connectedAccoun
               @default {
                 <span class="chip-off">Not connected</span>
                 <button type="button" class="ms-btn ms-btn--primary ms-btn--36" [disabled]="busyKey() === row.key || !row.available" (click)="start(row)">
-                  @if (busyKey() === row.key) { <span class="ms-spinner" aria-hidden="true"></span> } @else { <ms-icon name="link" [size]="14" /> }
+                  @if (busyKey() === row.key) { <sa-preloader mode="spinner"></sa-preloader> } @else { <ms-icon name="link" [size]="14" /> }
                   Connect
                 </button>
               }
@@ -113,7 +114,7 @@ const RETURN_PARAMS = ['authProvider', 'authStatus', 'message', 'connectedAccoun
             </div>
             <div class="panel-actions">
               <button type="submit" class="ms-btn ms-btn--primary ms-btn--44" [disabled]="!blueskyReady() || busyKey() === 'bluesky'">
-                @if (busyKey() === 'bluesky') { <span class="ms-spinner" aria-hidden="true"></span> }
+                @if (busyKey() === 'bluesky') { <sa-preloader mode="spinner"></sa-preloader> }
                 Connect Bluesky
               </button>
               <button type="button" class="ms-btn ms-btn--44" (click)="closeBluesky()">Cancel</button>

@@ -11,6 +11,7 @@ import { FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent } f
 import { StrategyChannelsComponent } from '../strategy-channels.component';
 import { StrategyChangeComponent } from '../strategy-change.component';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 /** How often, and for how long, to check on a build whose request dropped. */
 const WATCH_EVERY_MS = 4000;
 const WATCH_FOR_MS = 6 * 60 * 1000;
@@ -32,7 +33,7 @@ const FIELD_LABELS: Record<RequiredField, string> = {
 @Component( {
   selector: 'ms-strategy',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, StrategyChannelsComponent, StrategyChangeComponent],
+  imports: [SaPreloaderComponent, FormsModule, RouterLink, IconComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, StrategyChannelsComponent, StrategyChangeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .avatar88 { width: 88px; height: 88px; object-fit: contain; }
@@ -258,7 +259,7 @@ const FIELD_LABELS: Record<RequiredField, string> = {
 
         <div class="row-actions submit">
           <button type="button" class="ms-btn ms-btn--primary ms-btn--56" [disabled]="!formOk() || busy()" (click)="saveAndGenerate()">
-            @if (busy()) { <span class="ms-spinner" aria-hidden="true"></span> }
+            @if (busy()) { <sa-preloader mode="spinner"></sa-preloader> }
             Save and generate strategy
           </button>
           @if (!formOk()) { <span class="helper">{{ helper() }}</span> }

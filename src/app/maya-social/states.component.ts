@@ -8,6 +8,7 @@ import { IconComponent } from './icon.component';
 import { MayaSocialState } from './state';
 import { BrowseNoticeComponent } from '../shared/write-access/browse-notice.component';
 
+import { SaPreloaderComponent } from '../shared/sa-preloader/sa-preloader.component';
 /**
  * Screen states shared by Today, Calendar and Strategy
  * (design_handoff_maya_social_gaps 2d, 2f, 2p, 2q, 2r).
@@ -123,7 +124,7 @@ export class ChannelWarningComponent {
 @Component( {
   selector: 'ms-first-strategy-banner',
   standalone: true,
-  imports: [IconComponent],
+  imports: [SaPreloaderComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .banner { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 18px; align-items: center; padding: 24px; border-radius: 28px; background: var(--t-blue); color: var(--t-blue-fg); }
@@ -141,7 +142,7 @@ export class ChannelWarningComponent {
       <div class="approved" role="status">
         <span class="tick"><ms-icon name="check" [size]="14" [stroke]="3" /></span>
         <span><strong>Approved.</strong> Planning your calendar now…</span>
-        <span class="ms-spinner" aria-hidden="true"></span>
+        <sa-preloader mode="spinner"></sa-preloader>
       </div>
     } @else {
       <section class="banner" aria-labelledby="first-title">
@@ -345,7 +346,7 @@ export class SkeletonComponent {
 @Component( {
   selector: 'ms-no-channels',
   standalone: true,
-  imports: [IconComponent],
+  imports: [SaPreloaderComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .col { display: flex; flex-direction: column; gap: 18px; max-width: 880px; margin: 0 auto; padding: 40px 40px 72px; }
@@ -371,7 +372,7 @@ export class SkeletonComponent {
             <strong>{{ channel.name }}</strong>
             <span>{{ channel.perWeek }} {{ channel.perWeek === 1 ? 'post' : 'posts' }} a week</span>
             <button type="button" class="ms-btn ms-btn--primary ms-btn--44" [disabled]="connect.connecting() === channel.key" (click)="connect.connect(channel.key)">
-              @if (connect.connecting() === channel.key) { <span class="ms-spinner" aria-hidden="true"></span> } @else { <ms-icon name="link" [size]="14" /> }
+              @if (connect.connecting() === channel.key) { <sa-preloader mode="spinner"></sa-preloader> } @else { <ms-icon name="link" [size]="14" /> }
               {{ channel.state?.status === 'needs_reconnect' ? 'Reconnect' : 'Connect' }}
             </button>
           </div>

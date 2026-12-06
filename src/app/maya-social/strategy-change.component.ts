@@ -4,6 +4,7 @@ import { Strategy, StrategyChange } from './api';
 import { dayOfMonth, monthDay, weekdayShort } from './format';
 import { IconComponent } from './icon.component';
 
+import { SaPreloaderComponent } from '../shared/sa-preloader/sa-preloader.component';
 /**
  * A proposed strategy change after a profile save (gaps 2g): what changed
  * in the profile, old → new pillars and channels, which planned posts it
@@ -12,7 +13,7 @@ import { IconComponent } from './icon.component';
 @Component( {
   selector: 'ms-strategy-change',
   standalone: true,
-  imports: [IconComponent],
+  imports: [SaPreloaderComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
@@ -129,7 +130,7 @@ import { IconComponent } from './icon.component';
           <p>{{ keepText() }}</p>
         </div>
         <button type="button" class="ms-btn ms-btn--primary ms-btn--52 ms-btn--block" [disabled]="busy" (click)="approve.emit()">
-          @if (busy) { <span class="ms-spinner" aria-hidden="true"></span> } Approve changes
+          @if (busy) { <sa-preloader mode="spinner"></sa-preloader> } Approve changes
         </button>
         <button type="button" class="ms-btn ms-btn--46 ms-btn--block" [disabled]="busy" (click)="keep.emit()">Keep current strategy</button>
         <p class="note">Until you choose, a banner on Today links back here.</p>

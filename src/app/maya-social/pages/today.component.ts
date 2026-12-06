@@ -16,6 +16,7 @@ import { ChannelConnect, ChannelWarningComponent, FirstStrategyBannerComponent, 
 import { PostChannelsComponent } from '../post-channels.component';
 import { ImageBlockComponent } from '../image-block.component';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 const PENDING = ['needs_review', 'on_hold'];
 
 /**
@@ -26,7 +27,7 @@ const PENDING = ['needs_review', 'on_hold'];
 @Component( {
   selector: 'ms-today',
   standalone: true,
-  imports: [RouterLink, HelpPopComponent, IconComponent, EditSheetComponent, ChannelWarningComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, SkeletonComponent, NoChannelsComponent, PostChannelsComponent, ImageBlockComponent, HandPostComponent],
+  imports: [SaPreloaderComponent, RouterLink, HelpPopComponent, IconComponent, EditSheetComponent, ChannelWarningComponent, FirstStrategyBannerComponent, LoadErrorComponent, NotSetUpComponent, SkeletonComponent, NoChannelsComponent, PostChannelsComponent, ImageBlockComponent, HandPostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
@@ -191,7 +192,7 @@ const PENDING = ['needs_review', 'on_hold'];
                       <div class="result is-failed"><ms-icon name="alert" [size]="16" /><strong>{{ channelName(row.channel) }}</strong><span>{{ failureText(row) }}</span></div>
                     } @else {
                       <div class="result">
-                        @if (row.status === 'posted') { <ms-icon name="check" [size]="16" [stroke]="3" /> } @else { <span class="ms-spinner" aria-hidden="true"></span> }
+                        @if (row.status === 'posted') { <ms-icon name="check" [size]="16" [stroke]="3" /> } @else { <sa-preloader mode="spinner"></sa-preloader> }
                         <strong>{{ channelName(row.channel) }}</strong>
                         <span>{{ row.status === 'posted' ? 'Posted ' + wallClockOf(post) : row.status === 'skipped' ? 'Skipped' : row.status === 'queued' ? 'Queued' : 'Retrying' }}</span>
                         @if (row.url) { <a class="ms-btn ms-btn--bg ms-btn--36" [href]="row.url" target="_blank" rel="noopener">View</a> }
@@ -296,7 +297,7 @@ const PENDING = ['needs_review', 'on_hold'];
                     <!-- One pill, two buttons: "?" must not press Hold (1q). -->
                     <div class="ms-btn ms-btn--bg hold">
                       <button type="button" class="hold-btn" [disabled]="busy() === post.id || post.status === 'on_hold'" (click)="hold(post)">
-                        @if (busy() === post.id + ':hold') { <span class="ms-spinner" aria-hidden="true"></span> } {{ post.status === 'on_hold' ? 'Held' : 'Hold' }}
+                        @if (busy() === post.id + ':hold') { <sa-preloader mode="spinner"></sa-preloader> } {{ post.status === 'on_hold' ? 'Held' : 'Hold' }}
                       </button>
                       <ms-help class="ms-help--small" topic="hold" />
                     </div>

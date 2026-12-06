@@ -10,6 +10,7 @@ import { IconComponent } from './icon.component';
 import { ImageBlockComponent } from './image-block.component';
 import { MayaSocialState } from './state';
 
+import { SaPreloaderComponent } from '../shared/sa-preloader/sa-preloader.component';
 /**
  * Edit post (gaps 2i; confirms the interim sheet). Maya checks the edit as
  * you type (~600 ms after you stop). Blocked: her reasons and her version;
@@ -20,7 +21,7 @@ import { MayaSocialState } from './state';
 @Component( {
   selector: 'ms-edit-sheet',
   standalone: true,
-  imports: [FormsModule, IconComponent, ImageBlockComponent],
+  imports: [SaPreloaderComponent, FormsModule, IconComponent, ImageBlockComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .scrim { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(15, 17, 21, .45); }
@@ -76,7 +77,7 @@ import { MayaSocialState } from './state';
 
         <div class="right" aria-live="polite">
           @if (checking()) {
-            <div class="panel"><p class="checking"><span class="ms-spinner" aria-hidden="true"></span>Checking…</p></div>
+            <div class="panel"><p class="checking"><sa-preloader mode="spinner"></sa-preloader>Checking…</p></div>
           } @else {
           @if (check(); as result) {
             @if (result.aligned) {
@@ -101,7 +102,7 @@ import { MayaSocialState } from './state';
           }
           <div class="spacer"></div>
           <button type="button" class="ms-btn ms-btn--primary ms-btn--52 ms-btn--block save" [disabled]="!canSave() || saving()" (click)="save()">
-            @if (saving()) { <span class="ms-spinner" aria-hidden="true"></span> } @else if (!canSave()) { <ms-icon name="lock" /> }
+            @if (saving()) { <sa-preloader mode="spinner"></sa-preloader> } @else if (!canSave()) { <ms-icon name="lock" /> }
             Save and approve
           </button>
           <p class="note">Cancel keeps the Marketing Assistant’s draft and its auto-approve time.</p>

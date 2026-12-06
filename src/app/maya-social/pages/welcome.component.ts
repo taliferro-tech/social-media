@@ -5,6 +5,7 @@ import { NotificationService } from '../../services/notification.service';
 import { AutoApproveHours, MayaSocialApi, apiError } from '../api';
 import { MayaSocialState } from '../state';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 /**
  * 1p, first run: how Maya works, and the auto-approve hours. "Set up Maya
  * Social" records the visit and goes to the profile check (Strategy shows
@@ -13,6 +14,7 @@ import { MayaSocialState } from '../state';
  */
 @Component( {
   selector: 'ms-welcome',
+  imports: [SaPreloaderComponent],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -63,7 +65,7 @@ import { MayaSocialState } from '../state';
 
       <div class="actions">
         <button type="button" class="ms-btn ms-btn--primary ms-btn--56" [disabled]="busy()" (click)="setUp()">
-          @if (busy()) { <span class="ms-spinner" aria-hidden="true"></span> }
+          @if (busy()) { <sa-preloader mode="spinner"></sa-preloader> }
           Set up Social
         </button>
         <button type="button" class="ms-link" (click)="notNow()">Not now</button>

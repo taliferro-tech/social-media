@@ -12,6 +12,7 @@ import { IconComponent } from '../icon.component';
 import { PinPickerComponent } from '../pin-picker.component';
 import { MayaSocialState } from '../state';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 const MIN_CHARS = 20;
 
 /**
@@ -23,7 +24,7 @@ const MIN_CHARS = 20;
 @Component( {
   selector: 'ms-new-post',
   standalone: true,
-  imports: [FormsModule, IconComponent, PinPickerComponent],
+  imports: [SaPreloaderComponent, FormsModule, IconComponent, PinPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: start; }
@@ -90,7 +91,7 @@ const MIN_CHARS = 20;
               }
             </div>
           } @else if (checking()) {
-            <div class="panel"><p class="checking"><span class="ms-spinner" aria-hidden="true"></span>The Marketing Assistant is checking it against your strategy…</p></div>
+            <div class="panel"><p class="checking"><sa-preloader mode="spinner"></sa-preloader>The Marketing Assistant is checking it against your strategy…</p></div>
           } @else {
           @if (check(); as result) {
             @if (!result.aligned) {
@@ -127,7 +128,7 @@ const MIN_CHARS = 20;
           }
           }
           <button type="button" class="ms-btn ms-btn--primary ms-btn--52 ms-btn--block add" [disabled]="!canAdd() || adding()" (click)="add()">
-            @if (!canAdd()) { <ms-icon name="lock" /> } @else if (adding()) { <span class="ms-spinner" aria-hidden="true"></span> }
+            @if (!canAdd()) { <ms-icon name="lock" /> } @else if (adding()) { <sa-preloader mode="spinner"></sa-preloader> }
             Add to calendar
           </button>
         </aside>

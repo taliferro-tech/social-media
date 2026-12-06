@@ -5,6 +5,7 @@ import { MayaSocialState } from '../../maya-social/state';
 import { SocialAuthService } from '../../services/social-auth.service';
 import { WriteAccessService } from '../../services/write-access.service';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 /**
  * Lands here after TODD's hosted login (todd.taliferro.tech/login) hands
  * a signed-in session back to this app: ?token=<custom token>&state=<...>.
@@ -15,7 +16,7 @@ import { WriteAccessService } from '../../services/write-access.service';
 @Component( {
   selector: 'app-auth-callback',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [SaPreloaderComponent, CommonModule, RouterLink],
   templateUrl: './auth-callback.component.html',
   styleUrl: './auth-callback.component.css',
 } )
